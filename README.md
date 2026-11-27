@@ -94,7 +94,9 @@ dotnet build BuildHotbar.csproj -c Release -p:GameManaged="YOUR_VALHEIM/valheim_
 ```
 
 Output: bin/Release/net48/BuildHotbar.dll. Run Test-Wheel.ps1 for the selection, paging, binding and scaling checks.
-Release 0.9.4 removes the nested source archive and updates version metadata. Saved pieces, settings and gameplay are unchanged.
+Run Test-GameApi.ps1 with -GameManaged pointing to the same Managed folder and -CecilPath pointing to BepInEx/core/Mono.Cecil.dll to check compiled game references and Harmony targets before releasing.
+
+Release 0.9.5 fixes compatibility with Valheim's separate build-menu key-hint panel. Saved pieces and settings are unchanged. Fully restart Valheim after updating.
 
 ## License
 

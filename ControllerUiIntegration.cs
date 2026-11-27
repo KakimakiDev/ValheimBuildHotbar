@@ -108,26 +108,27 @@ public sealed partial class BuildHotbarPlugin
     private void RenderControllerEntryHint()
     {
         var hints = _nativeKeyHints;
-        bool visible = hints && hints!.m_buildHints && hints.m_buildHints.activeInHierarchy &&
+        // Valheim now separates placement hints from the build-menu hints.
+        var hintRoot = hints ? (Hud.IsPieceSelectionVisible() ? hints!.m_buildUIHints : hints!.m_buildHints) : null;
+        bool visible = hintRoot && hintRoot!.activeInHierarchy &&
             Eligible(Player.m_localPlayer) && !Hud.IsUserHidden() && !SettingsOpen;
         if (!visible)
         {
             RestoreVanillaControlHints();
             foreach (var row in _nativeControlHints) if (row) row.gameObject.SetActive(false);
-            if (hints && hints!.m_buildHints && hints.m_buildHints!.activeInHierarchy && Eligible(Player.m_localPlayer) && Hud.IsPieceSelectionVisible() && !SettingsOpen)
-                HidePlacementHintsInMenu(hints);
             return;
         }
         TMP_Text template = hints!.m_buildMenuKey;
-        if (!ShowControllerHotbar)
+        if (!ShowControllerHotbar || !template || !template.transform.IsChildOf(hintRoot!.transform))
         {
-            foreach (var candidate in hints!.m_buildHints!.GetComponentsInChildren<TMP_Text>())
+            template = null!;
+            foreach (var candidate in hintRoot!.GetComponentsInChildren<TMP_Text>())
                 if (!_nativeControlHints.Contains(candidate)) { template = candidate; break; }
         }
         if (!template) return;
         // Follow the actual native hint hierarchy rather than inventing screen coordinates.
         Transform? layout = null;
-        for (Transform current = template.transform.parent; current && current!.IsChildOf(hints!.m_buildHints!.transform); current = current.parent)
+        for (Transform current = template.transform.parent; current && current!.IsChildOf(hintRoot!.transform); current = current.parent)
         {
             if (current.GetComponent<LayoutGroup>()) { layout = current; break; }
         }
@@ -178,30 +179,8 @@ public sealed partial class BuildHotbarPlugin
             if (active && row.text != lines[i]) { NativeHint(row, lines[i]); changed = true; }
         }
         if (changed) LayoutRebuilder.MarkLayoutForRebuild((RectTransform)layout!);
-        if (_wheelOpen) HideVanillaControlHints(hints!.m_buildHints!.transform);
-        else if (Hud.IsPieceSelectionVisible()) HidePlacementHintsInMenu(hints!);
+        if (_wheelOpen) HideVanillaControlHints(hintRoot!.transform);
         else RestoreVanillaControlHints();
-    }
-
-    private void HidePlacementHintsInMenu(KeyHints hints)
-    {
-        // Vanilla explicitly identifies the rows relevant only to its build menu.
-        // Keep those and our added rows; the remaining building actions are for placement.
-        var keep = new List<Transform>();
-        foreach (var row in hints.m_buildMenuHintsGP) if (row) keep.Add(row.transform);
-        foreach (var row in hints.m_buildMenuHintsKB) if (row) keep.Add(row.transform);
-        foreach (var row in _nativeControlHints) if (row) keep.Add(row.transform);
-        FilterBuildHintBranches(hints.m_buildHints.transform, keep);
-    }
-
-    private void FilterBuildHintBranches(Transform parent, List<Transform> keep)
-    {
-        foreach (Transform child in parent)
-        {
-            if (keep.Contains(child)) continue;
-            if (keep.Exists(row => row.IsChildOf(child))) FilterBuildHintBranches(child, keep);
-            else HideVanillaHint(child.gameObject);
-        }
     }
 
     private void HideVanillaControlHints(Transform buildHints)

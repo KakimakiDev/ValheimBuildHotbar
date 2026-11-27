@@ -1,5 +1,5 @@
 param(
-    [string]$Version = '0.9.4',
+    [string]$Version = '0.9.5',
     [string]$DllPath = "$PSScriptRoot/bin/Release/net48/BuildHotbar.dll",
     [string]$OutputRoot = "$PSScriptRoot/dist"
 )

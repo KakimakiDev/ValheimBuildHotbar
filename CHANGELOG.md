@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.5
+
+- Fix missing-field errors caused by Valheim's updated key-hint API.
+- Use the separate native build-menu hint panel for keyboard and controller shortcuts, preserving placement hints outside the menu.
+- Saved pieces and settings are unchanged. Restart Valheim after updating.
+
 ## 0.9.4
 
 - Remove the nested source ZIP from downloads as requested by Thunderstore moderation. Source and tests remain available on GitHub.
